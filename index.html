@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英文學習導航器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f8fafc; }
+        .flip-card { perspective: 1000px; height: 320px; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; cursor: pointer; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .flip-card-front { background: white; border: 2px solid #e2e8f0; }
+        .flip-card-back { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); color: white; transform: rotateY(180deg); }
+        .nav-active { color: #6366f1; border-bottom: 3px solid #6366f1; font-weight: bold; }
+        .shake:hover { animation: shake 0.5s infinite; }
+        @keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(3deg); } 75% { transform: rotate(-3deg); } }
+    </style>
+</head>
+<body class="pb-20">
+
+    <header class="bg-indigo-600 text-white py-2 px-4 text-center text-sm sticky top-0 z-[60]">
+        <i class="fas fa-bolt mr-2"></i><span id="daily-quote">每一刻的努力，都在為未來導航。</span>
+    </header>
+
+    <nav class="bg-white/90 backdrop-blur-md shadow-sm sticky top-[36px] z-50 px-4 border-b">
+        <div class="container mx-auto flex justify-between items-center h-16">
+            <h1 class="text-xl font-bold text-slate-800"><i class="fas fa-compass text-indigo-500 mr-2"></i>Navigator</h1>
+            <div class="flex space-x-6 text-sm overflow-x-auto whitespace-nowrap">
+                <button onclick="showPage('dash')" id="btn-dash" class="nav-active py-5">冒險地圖</button>
+                <button onclick="showPage('flash')" id="btn-flash" class="py-5">單字翻卡</button>
+                <button onclick="showPage('timer')" id="btn-timer" class="py-5">專注計時</button>
+                <button onclick="showPage('log')" id="btn-log" class="py-5">學習紀錄</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 max-w-4xl">
+        <section id="page-dash" class="page mt-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-sm border relative">
+                    <h3 class="font-bold text-slate-700 mb-2 font-bold">學習路徑：多益 800 分</h3>
+                    <div class="relative h-48 bg-slate-50 rounded-2xl border-2 border-dashed flex items-center justify-center overflow-hidden">
+                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 200">
+                            <path d="M 50 150 Q 150 50 250 150 T 350 50" fill="none" stroke="#e2e8f0" stroke-width="4"/>
+                            <circle cx="50" cy="150" r="8" fill="#6366f1" />
+                            <circle cx="200" cy="110" r="8" fill="#cbd5e1" id="path-node-mid" />
+                            <circle cx="350" cy="50" r="10" fill="#cbd5e1" id="path-node-end" />
+                        </svg>
+                        <div class="z-10 text-center">
+                            <span class="text-5xl font-bold text-indigo-600" id="prog-percent">0</span><span class="text-indigo-400 font-bold">%</span>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-widest mt-1">Overall Progress</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border flex flex-col items-center">
+                    <h3 class="font-bold text-slate-700 mb-4 w-full text-sm text-center">能力屬性雷達</h3>
+                    <canvas id="radarChart" width="200" height="200"></canvas>
+                </div>
+
+                <div class="lg:col-span-3 bg-white p-6 rounded-3xl shadow-sm border">
+                    <h3 class="font-bold text-slate-700 mb-4">成就勳章 (點擊開箱)</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div id="chest-1" onclick="openChest('chest-1', 'fas fa-seedling', '初步啟航', '完成第一筆紀錄')" class="shake bg-slate-50 border-2 border-dashed p-4 rounded-2xl text-center cursor-pointer">
+                            <i class="fas fa-box-open text-2xl text-indigo-300"></i>
+                            <p class="text-[10px] mt-2 text-slate-400 font-bold">點擊解鎖</p>
+                        </div>
+                        <div id="chest-2" onclick="openChest('chest-2', 'fas fa-graduation-cap', '百單突破', '複習單字超過100個')" class="shake bg-slate-50 border-2 border-dashed p-4 rounded-2xl text-center cursor-pointer opacity-50">
+                            <i class="fas fa-lock text-2xl text-slate-300"></i>
+                            <p class="text-[10px] mt-2 text-slate-400 font-bold">尚未達成</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-flash" class="page hidden mt-4">
+            <div class="flip-card mx-auto w-full max-w-sm" id="main-card-container" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <span class="absolute top-4 left-6 text-xs text-slate-300 font-bold" id="card-count-label">#1 / 200</span>
+                        <h2 id="card-word" class="text-4xl font-bold text-slate-800 text-center uppercase tracking-tight">載入中...</h2>
+                        <p class="mt-8 text-slate-400 text-xs italic"><i class="fas fa-sync-alt mr-2"></i>點擊翻面查看中文</p>
+                    </div>
+                    <div class="flip-card-back">
+                        <h2 id="card-def" class="text-3xl font-bold mb-2 text-center text-white">載入中</h2>
+                        <p id="card-pos" class="bg-white/20 px-3 py-1 rounded-full text-xs mb-4">詞性</p>
+                        <p id="card-ex" class="text-xs italic px-6 text-center leading-relaxed text-blue-50"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-center items-center gap-6">
+                <button onclick="prevWord()" class="w-12 h-12 rounded-full bg-white shadow-md text-slate-400 hover:text-indigo-500 transition"><i class="fas fa-arrow-left"></i></button>
+                <div class="text-xs font-bold text-slate-400">滑動或點擊按鈕</div>
+                <button onclick="nextWord()" class="bg-indigo-600 text-white px-12 py-3 rounded-full font-bold shadow-xl hover:scale-105 active:scale-95 transition">下一個</button>
+            </div>
+        </section>
+
+        <section id="page-timer" class="page hidden text-center mt-10">
+            <div class="inline-block p-12 bg-white rounded-[3rem] shadow-xl border">
+                <div class="text-7xl font-mono text-slate-800 mb-10" id="timer-display">25:00</div>
+                <button id="timer-btn" onclick="toggleTimer()" class="bg-indigo-600 text-white px-12 py-4 rounded-2xl font-bold text-lg shadow-lg">開始專注</button>
+            </div>
+        </section>
+
+        <section id="page-log" class="page hidden mt-4">
+            <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                <div class="space-y-3 mb-6">
+                    <input type="text" id="log-input-title" placeholder="標題 (如：閱讀測驗 L1)" class="w-full p-3 border rounded-xl text-sm focus:ring-2 focus:ring-indigo-400 outline-none">
+                    <textarea id="log-input-content" placeholder="寫下今天的心得或進度..." class="w-full p-3 border rounded-xl text-sm h-24 focus:ring-2 focus:ring-indigo-400 outline-none"></textarea>
+                    <button onclick="saveLog()" class="w-full bg-slate-800 text-white py-3 rounded-xl font-bold hover:bg-slate-700 transition">儲存學習筆記</button>
+                </div>
+                <div id="log-list" class="space-y-3"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- 單字數據庫 (修復：移除 Level 顯示) ---
+        const rawVocab = [
+            {w:"Perspective", d:"觀點/遠景", p:"n.", e:"He has a unique perspective on the issue."},
+            {w:"Sustainable", d:"永續的", p:"adj.", e:"We need to find sustainable energy sources."},
+            {w:"Innovation", d:"創新", p:"n.", e:"Innovation is the key to business success."},
+            {w:"Cooperate", d:"合作", p:"v.", e:"The two companies agreed to cooperate."},
+            {w:"Abundant", d:"豐富的", p:"adj.", e:"The region has abundant natural resources."},
+            {w:"Diligent", d:"勤勉的", p:"adj.", e:"She is a diligent student who works hard."},
+            {w:"Significant", d:"顯著的/重要的", p:"adj.", e:"There has been a significant change in the weather."},
+            {w:"Maintain", d:"維持/保養", p:"v.", e:"It's important to maintain a healthy lifestyle."},
+            {w:"Evidence", d:"證據", p:"n.", e:"There is no evidence to support his claim."},
+            {w:"Flexible", d:"有彈性的", p:"adj.", e:"Our schedule is quite flexible."},
+            {w:"Efficient", d:"有效率的", p:"adj.", e:"The new machine is much more efficient."}
+        ];
+
+        // 模擬擴充至 200 個單字，但不加入 "Level" 文字
+        const vocabData = [];
+        for(let i=0; i<200; i++) {
+            vocabData.push(rawVocab[i % rawVocab.length]);
+        }
+
+        let currentIndex = 0;
+        let logs = JSON.parse(localStorage.getItem('study_logs')) || [];
+        let vocabProgress = parseInt(localStorage.getItem('vocab_progress')) || 1;
+        let radarChart;
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active'));
+            document.getElementById('btn-' + pageId).classList.add('nav-active');
+            if(pageId === 'dash') updateStats();
+        }
+
+        // --- 單字翻卡邏輯 (修正處：乾淨顯示) ---
+        function updateCard() {
+            const item = vocabData[currentIndex];
+            const container = document.getElementById('main-card-container');
+            container.classList.remove('flipped'); 
+            
+            setTimeout(() => {
+                document.getElementById('card-word').innerText = item.w;
+                document.getElementById('card-def').innerText = item.d;
+                document.getElementById('card-pos').innerText = item.p;
+                document.getElementById('card-ex').innerText = `"${item.e}"`;
+                document.getElementById('card-count-label').innerText = `#${currentIndex + 1} / 200`;
+                
+                if(currentIndex + 1 > vocabProgress) {
+                    vocabProgress = currentIndex + 1;
+                    localStorage.setItem('vocab_progress', vocabProgress);
+                }
+            }, 100);
+        }
+
+        function nextWord() { currentIndex = (currentIndex + 1) % 200; updateCard(); }
+        function prevWord() { currentIndex = (currentIndex - 1 + 200) % 200; updateCard(); }
+
+        // --- 雷達圖與成就 ---
+        function initRadar() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['單字力', '毅力', '專注力', '紀錄力'],
+                    datasets: [{
+                        label: '能力等級',
+                        data: [10, 10, 10, 10],
+                        backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                        borderColor: '#6366f1',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#6366f1'
+                    }]
+                },
+                options: { scales: { r: { suggestMin: 0, suggestMax: 100, ticks: { display: false } } } }
+            });
+        }
+
+        function updateStats() {
+            const prog = Math.floor((vocabProgress / 200) * 100);
+            document.getElementById('prog-percent').innerText = prog;
+            
+            if(prog > 50) document.getElementById('path-node-mid').setAttribute('fill', '#6366f1');
+            if(prog >= 100) document.getElementById('path-node-end').setAttribute('fill', '#6366f1');
+
+            if(radarChart) {
+                radarChart.data.datasets[0].data = [
+                    prog,
+                    Math.min(logs.length * 25, 100),
+                    30,
+                    logs.length > 0 ? 90 : 10
+                ];
+                radarChart.update();
+            }
+        }
+
+        function openChest(id, icon, title, desc) {
+            const chest = document.getElementById(id);
+            chest.classList.remove('shake', 'opacity-50');
+            chest.innerHTML = `<i class="${icon} text-2xl text-amber-500 animate-bounce"></i><p class="text-[10px] font-bold mt-2">${title}</p>`;
+        }
+
+        // --- 紀錄功能 ---
+        function saveLog() {
+            const t = document.getElementById('log-input-title').value;
+            const c = document.getElementById('log-input-content').value;
+            if(!t || !c) return;
+            logs.unshift({ title: t, content: c, date: new Date().toLocaleDateString() });
+            localStorage.setItem('study_logs', JSON.stringify(logs));
+            renderLogs();
+            updateStats();
+            document.getElementById('log-input-title').value = '';
+            document.getElementById('log-input-content').value = '';
+        }
+
+        function renderLogs() {
+            const list = document.getElementById('log-list');
+            list.innerHTML = logs.map(l => `<div class="p-3 bg-slate-50 border rounded-xl text-xs font-bold">${l.title} <span class="font-normal opacity-50 ml-2">${l.date}</span></div>`).join('');
+        }
+
+        // --- 計時器 ---
+        let timerSec = 1500, timerInt = null;
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if(timerInt) { clearInterval(timerInt); timerInt = null; btn.innerText = "開始專注"; }
+            else { 
+                timerInt = setInterval(() => { 
+                    timerSec--; 
+                    const m = Math.floor(timerSec / 60), s = timerSec % 60;
+                    document.getElementById('timer-display').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                }, 1000); 
+                btn.innerText = "暫停暫緩";
+            }
+        }
+
+        window.onload = () => {
+            initRadar();
+            updateCard();
+            renderLogs();
+            updateStats();
+        };
+    </script>
+</body>
+</html>
